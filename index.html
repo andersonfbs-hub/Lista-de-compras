@@ -1,4 +1,3 @@
-<!-- Parte 1: HTML e CSS -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,296 +6,372 @@
   <title>Lista de Compras de Supermercado</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1e1e1e">
-  <link rel="icon" href="icons/icon-192.svg">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <style>
+    :root {
+      --header-height: 130px;
+    }
 
     body {
-      font-family: Calibri;
-      margin: 0px;      
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      margin: 0;
       color: black;
-      transition: all 0.3s ease;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
-    
+
     body.dark {
       background-color: #000000;
       color: #66aaff;
     }
 
-    #espaço {
-      height: 135px;
-      color: #000000;
-    }
-    
     #cabecalhoFixo {
       position: fixed;
-      top: 0;
-      left: 0;
-      padding: 10px 0px;
-      width: 95%;
-      margin-left: 2.5%;
-      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      height: fit-content;
+      right: 10px;
+      left: 10px;
+      margin: 10px 0 0 0;
+      padding: 10px;
+      box-sizing: border-box;
       border-radius: 5px;
       background-color: #1e1e1e;
-      color: aqua;      
-      display: flex;      
+      color: aqua;
       z-index: 1000;
-      box-shadow: 0 5px 15px rgba(29, 195, 195, 0.3);      
-    }   
+      box-shadow: 0 5px 15px rgba(29, 195, 195, 0.3);
+    }
 
     #tituloPrincipal {
       text-align: left;
-      font-size: 2em;
-      line-height:150%;
-      padding: 0px 0px 0px 10px;
-      margin: 0px 0px 0px 0px;
-      user-select: none;   
-      width: 60%;
-      flex-grow: 1;
+      font-size: 1.5em;
+      line-height: 1.3;
+      padding: 0 0 0 10px;
+      margin: 0;
+      width: fit-content;
+      touch-action: manipulation;
     }
 
     .controls {
-      width: 40%;
-      
+      width: fit-content;
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
     }
 
     .controls button {
-      margin: 5px 0px 5px 5px;
-      padding: 10px 10px;
+      margin: 4px 0 4px 5px;
+      padding: 9px 10px;
       cursor: pointer;
       border: 1px solid #555;
-      background-color: #333;      
+      background-color: #333;
+      color: #fff;
       border-radius: 4px;
-    }     
-
-    .controls button:hover {
-      background-color: #555;
-      border-color: #66aaff;
-      color: aqua;
+      line-height: 1;
     }
-    
+
     .categoria-bloco {
       margin: 4px 10px;
     }
-   
+
+    .categoria-bloco.dragging {
+      opacity: 0.7;
+      outline: 2px dashed aqua;
+      border-radius: 5px;
+    }
+
     .categoria-titulo {
-      height: 20px;
-      padding: 10px; 
-      font-size: 1.2em;
+      min-height: 40px;
+      padding: 10px;
+      font-size: 1.15em;
       background-color: #1e1e1e;
-      border-radius: 5px;      
-    }
-
-    table {
+      border-radius: 5px 0 0 5px;
+      transition: background-color 0.4s ease, transform 0.4s ease, border-left 0.4s ease;
       width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 20px;      
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      user-select: none;
     }
 
-    th, td {
-      border: 1px solid #ccc;
-      padding: 8px;
-      text-align: center;
+    .categoria-bloco.touched .categoria-titulo {
+      background-color: #3f3f3f;
+      transform: translateY(-1px);
     }
 
-    input[type="number"], input[type="text"] {
+    .categoria-titulo.highlight-exclusao {
+      background-color: #4a2e2e;
+      border-left: 3px solid #d32f2f;
+    }
+
+    .categoria-handle {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      min-height: 28px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #888;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      padding: 0;
+      margin-left: 8px;
+      touch-action: none;
+      box-sizing: border-box;
+    }
+
+    .categoria-handle:active {
+      cursor: grabbing;
+    }
+
+    body.modo-exclusao .categoria-handle {
+      display: none;
+    }
+
+    .categoria-cabecalho {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+    }
+
+    .categoria-controles {
+      background-color: #1e1e1e;
+      padding: 6px 10px 6px 4px;
+      border-radius: 0 5px 5px 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .cat-nome {
+      margin-left: 10px;
+      font-weight: bold;
+    }
+
+    .item-nome,
+    .cat-nome {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    .categoria-fantasma {
+      background-color: #1e1e1e;
+      color: #888;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      margin: 8px 10px 24px 10px;
+      border-radius: 5px;
+      min-height: 44px;
+      box-sizing: border-box;
+    }
+
+    .categoria-fantasma .fantasma-nome {
+      flex: 1;
+      font-weight: bold;
+      font-size: 1.15em;
+      padding: 0 0 0 10px;
+    }
+
+    .categoria-fantasma .fantasma-botao,
+    .categoria-botao-selecao,
+    .item-fantasma .fantasma-item-botao {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      min-height: 28px;
+      border-radius: 50%;
+      border: 1px solid #888;
+      background-color: #1e1e1e;
+      color: #888;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      margin-left: 8px;
+      box-sizing: border-box;
+    }
+
+    .categoria-botao-selecao.selecionado {
+      background-color: #d32f2f;
+      border-color: #d32f2f;
+      color: #fff;
+    }
+
+    .item-fantasma {
+      display: flex;
+      align-items: center;
       width: 100%;
-      max-width: 136px;
+      color: #888;
+      border-radius: 5px;
+      padding: 6px 10px 6px 15px;
+      box-sizing: border-box;
+    }
+
+    .item-fantasma .fantasma-item-nome {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: left;
+      font-style: italic;
+      margin-left: 10px;
+    }
+
+    .item-fantasma .fantasma-item-centro {
+      display: flex;
+      justify-content: flex-end;
+      min-width: 120px;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      max-width: 130px;
       padding: 4px;
-      
       box-sizing: border-box;
     }
 
     .total {
       position: fixed;
-      bottom: 20px; /* ou top: 20px, se quiser no topo */
-      right: 20px;  /* ou left: 20px, conforme sua preferência */
+      bottom: 20px;
+      right: 20px;
       font-weight: bold;
-      font-family:system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-      background-color: #1e1e1e; /* combina com o tema dark */
+      background-color: #1e1e1e;
       color: aqua;
       padding: 10px 15px;
       border-radius: 8px;
       box-shadow: 0 5px 10px rgba(29, 195, 195, 0.3);
-      z-index: 1000; /* garante que fique acima de outros elementos */
-    }
-
-    /* Evita quebra de linha quando uma checkbox é inserida dentro do total */
-    .total {
+      z-index: 1000;
       display: inline-flex;
       align-items: center;
       gap: 8px;
       white-space: nowrap;
+      touch-action: none;
     }
 
     .tabela-wrapper {
       overflow: hidden;
-      transition: height 10s ease;
+      transition: height 0.35s ease;
       height: auto;
     }
 
-    .tabela-wrapper.colapsado {
-      max-height: 0;
-    }
-    
     .item-linha {
       display: flex;
-      align-items: center;    
+      align-items: center;
       width: 97%;
-      margin-left: 11px;     
+      gap: 8px;
     }
 
-    .item-linha input[type="number"],
-    .item-linha input[type="text"] {
+    .item-nome {
       flex: 1;
-      min-width: 80px;
-      max-width: 120px;
-    }
-
-    /* Mantém altura da linha do item no modo edição */
-    body.modo-edicao .item-linha {
-      min-height: 40.5px;
-    }
-
-    /* Nome do item */
-    .item-nome {     
-      text-align: left;      
+      text-align: left;
       font-style: italic;
       margin-left: 15px;
+      touch-action: manipulation;
     }
 
-    /* Inputs agrupados */
     .item-centro {
-      display: flex;      
-      justify-content:right;
-      flex: 0 0 0;
-      min-width: 120px;
+      display: flex;
+      justify-content: flex-end;
+      max-width: 140px;
+      margin-right: 5px;
+      gap: 4px;
     }
 
-    /* Esconde os inputs de quantidade e valor unitário no modo edição */
-    body.modo-edicao .item-centro {
+    body.modo-exclusao .item-centro {
       display: none;
     }
 
-    /* Inputs individuais */
     .item-centro input {
-      margin-right: 3px;
+      width: 64px;
+      min-width: 56px;
       padding: 6px;
       font-size: 16px;
-      text-align: center;      
-      color:aqua;
-      background: none;
-      border: none;
-    }
-    
-    body.dark .item-linha {
-      border-color: #555;
-    }    
-    
-    /* Oculta os campos de string por padrão */
-    #item,
-    #novaCategoria {
-      display: none;
-    }
-
-    /* Exibe os campos de string no modo de edição */
-    body.modo-edicao #item,
-    body.modo-edicao #novaCategoria {
-      display: inline-block;
+      font-style: italic;
+      text-align: center;
+      color: aqua;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
     }
 
     #form {
-      position: fixed;
-      left:60.5%;
-      padding: 10px 6px;
-      width: 140px;
-      min-height: 100px;     
-    }
-
-    body:not(.modo-edicao) #form {
       display: none;
-    }       
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(15px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
     }
 
-    .fade-in {
-      animation: fadeIn 0.9s ease forwards;
-    }
-
-    .toggleCategoria {
-      background-color: #f0f0f0;
-      color: #333;
-      border: 1px solid #ccc;
-      padding: 4px 8px;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: background-color 0.3s ease;
-    }
-
-    body.dark .toggleCategoria {
-      background-color: #1e1e1e;
-      color: #66aaff;
-      border: none;
+    #categoriasContainer {
+      padding-top: var(--header-height);
+      padding-bottom: 84px;
     }
 
     body.modo-compacto .item-nome {
-      flex: 1;
       font-size: 16px;
       padding: 6px 0;
-      text-align: left;
     }
 
     body.modo-compacto .item-linha {
-      padding: 4px 0;
-      border-bottom: 1px solid #ccc;
-    }  
+      padding: 4px 0 4px 15px;
+      border-bottom: 1px solid #333;
+    }
 
-    /* Responsivo para telas até 400px */    
-    @media (max-width: 400px) {
-      .item-linha {
-        flex-wrap: nowrap;
-        width: 100%;
-        margin-left: 0;
+    @media (max-width: 660px) {
+      .controls {
+        width: 140px;
       }
 
-      .item-linha input[type="number"],
-      .item-linha input[type="text"] {
-        min-width: 40px;
-        max-width: 60px;
-        padding: 2px;
-        font-size: 12px;
-      }
-
-      .item-nome {
-        margin-left: 8px;
-        font-size: 14px;
-      }
-
-      .item-centro {
-        justify-content: flex-end;
-        gap: 4px;
-        flex-shrink: 0;
-        min-width: auto;
+      #tituloPrincipal {
+        width: 190px;
+        font-size: 1.25em;
       }
     }
-    /* Export modal styles */
+
+    @media (max-width: 380px) {
+      #cabecalhoFixo {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      #tituloPrincipal {
+        width: 100%;
+        text-align: center;
+        padding: 0;
+      }
+
+      .controls {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .total {
+        right: 50%;
+        transform: translateX(50%);
+      }
+    }
+
     .export-modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.5);
+      background: rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 3000;
     }
+
     .export-modal {
       background: #1e1e1e;
       color: aqua;
@@ -304,19 +379,21 @@
       border-radius: 8px;
       width: 320px;
       max-width: calc(100% - 32px);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
       text-align: center;
-      font-family: inherit;
     }
+
     .export-modal .export-modal-title {
       margin-bottom: 12px;
       font-weight: 700;
     }
+
     .export-modal .export-modal-buttons {
       display: flex;
       gap: 10px;
       justify-content: center;
     }
+
     .export-modal button {
       background: #333;
       color: aqua;
@@ -326,1440 +403,1000 @@
       cursor: pointer;
       min-width: 90px;
     }
-    .export-modal button:hover { background:#555; border-color:#66aaff; }
-        
+
+    svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
   </style>
 </head>
 <body>
-  <!-- Export modal removed; CSV-only behavior is applied to submitBtn -->
-
   <div id="cabecalhoFixo">
-  <h2 id="tituloPrincipal">Compras de Supermercado</h2>
-    
+    <h2 id="tituloPrincipal">Compras de Supermercado</h2>
     <div class="controls">
-  <button id="botaoEditar" onclick="alternarModoEdicao()">⚙️</button>
-  <button id="botaoPaleta" title="Alterar cor da categoria">🎨</button>
-  <button id="botaoLimpar" onclick="limparCamposNumericos()">🔄</button>
-  <button id="botaoToggleOcultos" onclick="alternarOcultos()">👁️</button>
-  <button id="botaoRemover" onclick="removerSelecionados()">🗑️</button>
-  <button id="submitBtn">📥</button>
-    </div>    
+      <button id="botaoImportar" type="button" title="Importar lista JSON" aria-label="Importar lista JSON">⬇️</button>
+      <button id="botaoPaleta" type="button" title="Alterar cor da categoria" onclick="alternarModoPaleta()">🎨</button>
+      <button id="botaoLimpar" type="button" title="Limpar quantidades e valores" onclick="limparCamposNumericos()">🔄</button>
+      <button id="botaoToggleOcultos" type="button" title="Alternar itens ocultos" onclick="alternarOcultos()">👁️</button>
+      <button id="botaoRemover" type="button" title="Modo exclusão" onclick="alternarModoExclusao()">🗑️</button>
+      <button id="submitBtn" type="button" title="Exportar lista">🖨️</button>
+    </div>
   </div>
 
-  <div id="espaço">espaço</div>
-  
-  <form id="form">
-    <input type="text" id="novaCategoria" placeholder="Nova Categoria">
-    <input type="text" id="item" placeholder="Novo Item">    
-  </form>
-
-  <!-- Hidden file input for importing list -->
-  <input type="file" id="inputImportar" accept=".json" style="display:none;" onchange="importarLista(event)">
-
+  <form id="form"></form>
+  <input type="file" id="inputImportar" accept=".json,application/json" style="display:none;" onchange="importarLista(event)">
   <div id="categoriasContainer"></div>
-
   <div class="total">Total: R$ <span id="valorTotal">0.00</span></div>
-<!-- Parte 1: HTML e CSS -->
- <script>
-  // Função para tornar o <h2> editável ao tocar e segurar em modo de edição e salvar no localStorage
-  document.addEventListener('DOMContentLoaded', function() {
-    // Botão de paleta para alterar cor da categoria selecionada
-    const botaoPaleta = document.getElementById('botaoPaleta');
-    botaoPaleta.addEventListener('click', function() {
-      if (!modoEdicao) return;
-      // Verifica se há uma categoria selecionada ou o total selecionado
-      const selecionada = document.querySelector('.catSelecionado:checked');
-      const totalSelecionada = document.querySelector('.totalSelecionado:checked');
-      const tituloSelecionada = document.querySelector('.tituloSelecionado:checked');
-      if (!selecionada && !totalSelecionada && !tituloSelecionada) {
-        alert('Selecione uma categoria, o total ou o título para alterar a cor.');
-        return;
+
+  <script>
+    const form = document.getElementById('form');
+    const categoriasContainer = document.getElementById('categoriasContainer');
+    const valorTotalSpan = document.getElementById('valorTotal');
+
+    let itens = [];
+    let categorias = [];
+    let ocultarSemQuantidade = false;
+    let ocultosVisiveis = false;
+    let modoExclusao = false;
+    let modoPaleta = false;
+
+    let arrastandoCategoria = null;
+    let isArrastandoCategoria = false;
+    let arrastePendenteOrdem = false;
+
+    const categoriasParaExcluir = new Set();
+    const itensParaExcluir = new Set();
+
+    const pastelColors = ['#A3E4D7', '#F9E79F', '#F5CBA7', '#D7BDE2', '#AED6F1'];
+
+    function getNextPastelColor() {
+      const usedColors = categorias.map(c => c.cor).filter(Boolean);
+      for (const color of pastelColors) {
+        if (!usedColors.includes(color)) return color;
       }
-      // Cria input de cor temporário e dispara o color picker nativo
+      return pastelColors[Math.floor(Math.random() * pastelColors.length)];
+    }
+
+    function salvarDados() {
+      localStorage.setItem('comprasItens', JSON.stringify(itens));
+      localStorage.setItem('comprasCategorias', JSON.stringify(categorias));
+      localStorage.setItem('ocultarSemQuantidade', JSON.stringify(ocultarSemQuantidade));
+    }
+
+    function carregarDados() {
+      try {
+        const itensSalvos = localStorage.getItem('comprasItens');
+        const categoriasSalvas = localStorage.getItem('comprasCategorias');
+        const estadoSalvo = localStorage.getItem('ocultarSemQuantidade');
+        if (itensSalvos) itens = JSON.parse(itensSalvos) || [];
+        if (categoriasSalvas) categorias = JSON.parse(categoriasSalvas) || [];
+        ocultarSemQuantidade = estadoSalvo ? JSON.parse(estadoSalvo) : false;
+      } catch (e) {
+        console.warn('Falha ao ler localStorage:', e);
+      }
+    }
+
+    function abrirColorPickerParaTipo(tipo, event) {
       const colorInput = document.createElement('input');
       colorInput.type = 'color';
-      colorInput.style.display = 'none';
 
-      // Prioridade: título selecionado > total selecionado > categoria selecionada
-      if (tituloSelecionada) {
-        const tituloEl = document.getElementById('tituloPrincipal');
-        const current = tituloEl ? rgbToHex(tituloEl.style.color) : '#66aaff';
-        colorInput.value = current || '#66aaff';
-        colorInput.addEventListener('input', function() {
-          if (tituloEl) {
-            tituloEl.style.color = colorInput.value;
-            localStorage.setItem('tituloCor', colorInput.value);
-          }
-        });
-      } else if (totalSelecionada) {
-        const totalEl = document.querySelector('.total');
-        const current = totalEl ? rgbToHex(totalEl.style.color) : '#66aaff';
-        colorInput.value = current || '#66aaff';
-        colorInput.addEventListener('input', function() {
-          if (totalEl) {
-            totalEl.style.color = colorInput.value;
-            localStorage.setItem('totalCor', colorInput.value);
-          }
-        });
+      let currentColor = '#66aaff';
+      if (tipo === 'titulo') {
+        currentColor = localStorage.getItem('tituloCor') || '#66aaff';
+      } else if (tipo === 'total') {
+        currentColor = localStorage.getItem('totalCor') || '#66aaff';
       } else {
-        const nomeCat = selecionada.dataset.categoria;
-        const catObj = categorias.find(c => c.nome === nomeCat);
-        colorInput.value = catObj && catObj.cor ? rgbToHex(catObj.cor) : '#66aaff';
-        colorInput.addEventListener('input', function() {
-          if (catObj) {
-            catObj.cor = colorInput.value;
+        const categoria = categorias.find(c => c.nome === tipo);
+        if (!categoria) return;
+        currentColor = categoria.cor || '#66aaff';
+      }
+
+      colorInput.value = currentColor;
+      colorInput.style.position = 'fixed';
+      colorInput.style.width = '40px';
+      colorInput.style.height = '40px';
+      colorInput.style.opacity = '0.01';
+      colorInput.style.zIndex = '9999';
+
+      const touch = event?.touches?.[0] || event?.changedTouches?.[0] || event;
+      colorInput.style.left = (touch?.clientX ?? 20) + 'px';
+      colorInput.style.top = (touch?.clientY ?? 20) + 'px';
+
+      const aplicarCor = () => {
+        if (tipo === 'titulo') {
+          const titulo = document.getElementById('tituloPrincipal');
+          if (titulo) titulo.style.color = colorInput.value;
+          localStorage.setItem('tituloCor', colorInput.value);
+        } else if (tipo === 'total') {
+          const totalEl = document.querySelector('.total');
+          if (totalEl) totalEl.style.color = colorInput.value;
+          localStorage.setItem('totalCor', colorInput.value);
+        } else {
+          const categoria = categorias.find(c => c.nome === tipo);
+          if (categoria) {
+            categoria.cor = colorInput.value;
             salvarDados();
             atualizarInterface();
           }
-        });
-      }
+        }
+      };
 
-      colorInput.addEventListener('blur', function() {
-        colorInput.remove();
-      });
+      colorInput.addEventListener('input', aplicarCor);
+      colorInput.addEventListener('change', aplicarCor);
+      colorInput.addEventListener('blur', () => colorInput.remove());
+
       document.body.appendChild(colorInput);
+      colorInput.focus();
       colorInput.click();
-    });
-
-    // Função para converter rgb para hex
-    function rgbToHex(rgb) {
-      if (!rgb) return '#66aaff';
-      if (rgb.startsWith('#')) return rgb;
-      const result = rgb.match(/\d+/g);
-      if (!result || result.length < 3) return '#66aaff';
-      return '#' + result.slice(0,3).map(x => (+x).toString(16).padStart(2,'0')).join('');
-    }
-    const tituloPrincipal = document.getElementById('tituloPrincipal');
-    let holdTimer = null;
-    // Restaurar título salvo
-    const tituloSalvo = localStorage.getItem('comprasTitulo');
-    if (tituloSalvo && tituloPrincipal) {
-      tituloPrincipal.textContent = tituloSalvo;
-    }
-    // Restaurar cor do total, se salva
-    try {
-      const totalEl = document.querySelector('.total');
-      const totalCor = localStorage.getItem('totalCor');
-      if (totalEl && totalCor) {
-        totalEl.style.color = totalCor;
-      }
-      // Restaurar cor do título principal, se salva
-      const tituloCor = localStorage.getItem('tituloCor');
-      if (tituloPrincipal && tituloCor) {
-        tituloPrincipal.style.color = tituloCor;
-      }
-    } catch (e) { /* ignore */ }
-    if (tituloPrincipal) {
-      tituloPrincipal.addEventListener('touchstart', function(e) {
-        if (!modoEdicao) return;
-        if (e.touches.length > 1) return;
-        if (e.target && e.target.closest && e.target.closest('.tituloSelecionado')) return;
-        e.preventDefault();
-        holdTimer = setTimeout(() => {
-          // Cria um input sobreposto ao h2, sem alterar o fluxo do layout
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.classList.add('no-submit');
-          input.value = tituloPrincipal.textContent;
-          input.style.color = 'aqua';
-          input.style.fontSize = '2em';
-          input.style.width = '55%';
-          input.style.maxWidth = 'none';
-          input.style.height = `88px`;
-          input.style.position = 'absolute';
-          input.style.left = '15px';
-          input.style.top = `15px`;
-          input.style.padding = '0px 16px 0px 0px';
-          input.style.boxSizing = 'border-box';
-          input.style.textAlign = 'center';
-          input.style.border = '1px solid #ccc';
-          input.style.borderRadius = '4px';
-          input.style.background = 'inherit';
-          input.style.zIndex = '2000';
-          input.style.margin = '0px 0px 0px 0px';
-          // Adiciona o input ao mesmo container do h2
-          tituloPrincipal.parentNode.appendChild(input);
-          tituloPrincipal.style.visibility = 'hidden';
-          setTimeout(() => input.focus(), 10);
-          function saveEdit() {
-            const novoTitulo = input.value.trim();
-            tituloPrincipal.style.visibility = '';
-            input.remove();
-            if (novoTitulo && novoTitulo !== tituloPrincipal.textContent) {
-              tituloPrincipal.textContent = novoTitulo;
-              localStorage.setItem('comprasTitulo', novoTitulo);
-            }
-          }
-          input.addEventListener('blur', saveEdit);
-          input.addEventListener('keydown', function(ev) {
-            if (ev.key === 'Enter') {
-              input.blur();
-            }
-          });
-        }, 400);
-      });
-      tituloPrincipal.addEventListener('touchend', function(e) {
-        if (holdTimer) clearTimeout(holdTimer);
-      });
-      tituloPrincipal.addEventListener('touchcancel', function(e) {
-        if (holdTimer) clearTimeout(holdTimer);
-      });
-    }
-  });
-  const form = document.getElementById('form');
-  const novaCategoriaInput = document.getElementById('novaCategoria');
-  const categoriasContainer = document.getElementById('categoriasContainer');
-  const valorTotalSpan = document.getElementById('valorTotal');
-
-  let itens = [];
-  let categorias = [];
-  let modoEdicao = false;
-  // Token para garantir que o fade-in das checkboxes ocorra apenas uma vez por entrada em modo edição
-  let fadeToken = null;
-
-  let ocultarSemQuantidade = false;
-
-  // Paleta de cores pasteis
-  const pastelColors = [
-    '#A3E4D7', // verde água pastel
-    '#F9E79F', // amarelo pastel
-    '#F5CBA7', // laranja pastel
-    '#D7BDE2', // lilás pastel
-    '#AED6F1'  // azul pastel
-  ];
-
-  function getNextPastelColor() {
-    // Pega as cores já usadas
-    const usedColors = categorias.map(c => c.cor).filter(Boolean);
-    // Encontra a primeira cor não usada
-    for (let color of pastelColors) {
-      if (!usedColors.includes(color)) return color;
-    }
-    // Se todas usadas, retorna uma cor aleatória da paleta
-    return pastelColors[Math.floor(Math.random() * pastelColors.length)];
-  }
-
-  function salvarDados() {
-    localStorage.setItem('comprasItens', JSON.stringify(itens));
-    localStorage.setItem('comprasCategorias', JSON.stringify(categorias));
-    localStorage.setItem('ocultarSemQuantidade', JSON.stringify(ocultarSemQuantidade));
-  }
-
-  function carregarDados() {
-    const itensSalvos = localStorage.getItem('comprasItens');
-    const categoriasSalvas = localStorage.getItem('comprasCategorias');
-    if (itensSalvos) itens = JSON.parse(itensSalvos);
-    if (categoriasSalvas) categorias = JSON.parse(categoriasSalvas);
-    const estadoSalvo = localStorage.getItem('ocultarSemQuantidade');
-    ocultarSemQuantidade = estadoSalvo ? JSON.parse(estadoSalvo) : false;
-    atualizarInterface();
-  }
-
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
-
-    const nome = document.getElementById('item').value.trim();
-    const novaCategoria = novaCategoriaInput.value.trim();
-
-    // ✅ Caso 1: Criar nova categoria sem item
-    if (!nome && novaCategoria) {
-      if (!categorias.find(c => c.nome === novaCategoria)) {
-        categorias.push({ nome: novaCategoria, oculto: false, colapsado: false, cor: getNextPastelColor() });
-        salvarDados();
-        form.reset();
-        atualizarInterface();
-      } else {
-        alert(`A categoria "${novaCategoria}" já existe.`);
-      }
-      return;
     }
 
-    // ✅ Caso 2: Adicionar item
-    if (!nome) {
-      alert('Preencha o nome do item.');
-      return;
+    function abrirColorPicker(categoriaNome, event) {
+      abrirColorPickerParaTipo(categoriaNome, event);
     }
 
-    let categoria = '';
-
-    if (modoEdicao) {
-      const categoriasSelecionadas = document.querySelectorAll('.catSelecionado:checked');
-
-      if (categoriasSelecionadas.length === 0) {
-        alert('Selecione uma categoria para adicionar o item.');
-        return;
-      }
-
-      if (categoriasSelecionadas.length > 1) {
-        alert('Selecione apenas uma categoria.');
-        return;
-      }
-
-      categoria = categoriasSelecionadas[0].dataset.categoria;
-    } else {
-      categoria = novaCategoria || 'Sem Categoria';
-
-      if (!categorias.find(c => c.nome === categoria)) {
-        categorias.push({ nome: categoria, oculto: false, colapsado: false, cor: getNextPastelColor() });
-      }
-    }
-
-    // 🔍 Verifica duplicidade
-    const itemDuplicado = itens.some(item =>
-      item.categoria === categoria && item.nome.toLowerCase() === nome.toLowerCase()
-    );
-
-    if (itemDuplicado) {
-      alert(`"${nome}" já existe na lista`);
-      return;
-    }
-
-    // ✅ Adiciona o item
-    itens.push({ nome, categoria, qtd: 0, valor: 0, oculto: false });
-
-    salvarDados();
-    form.reset();
-
-    const categoriasSelecionadasAntes = Array.from(document.querySelectorAll('.catSelecionado:checked'))
-      .map(input => input.dataset.categoria);
-
-    atualizarInterface();
-
-    categoriasSelecionadasAntes.forEach(nome => {
-      const checkbox = document.querySelector(`.catSelecionado[data-categoria="${nome}"]`);
-      if (checkbox) checkbox.checked = true;
-    });    
-  });
-
-  function atualizarInterface() {
-    categoriasContainer.innerHTML = '';
-    
-    categorias.forEach(cat => {
-      if (cat.oculto) return;
-
-      const bloco = document.createElement('div');
-      bloco.className = 'categoria-bloco';
-
-      const titulo = document.createElement('div');
-      titulo.className = 'categoria-titulo';
-      
-      // Criar checkbox seguramente (sem innerHTML)
-      if (modoEdicao) {
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.className = 'catSelecionado';
-        checkbox.dataset.categoria = cat.nome;
-        titulo.appendChild(checkbox);
-      }
-      
-      // Criar span para nome da categoria (usar textContent para segurança)
-      const catNomeSpan = document.createElement('span');
-      catNomeSpan.className = 'cat-nome';
-      catNomeSpan.dataset.categoria = cat.nome;
-      catNomeSpan.style.cursor = 'pointer';
-      catNomeSpan.style.userSelect = 'none';
-      catNomeSpan.style.fontWeight = 'bold';
-      catNomeSpan.textContent = cat.nome;  // ✅ SEGURO: textContent, não innerHTML
-      titulo.appendChild(catNomeSpan);
-      
-      bloco.appendChild(titulo);
-      
-      // Se modo edição, adiciona evento para desmarcar itens da categoria ao selecionar a categoria
-      if (modoEdicao) {
-        const catCheckbox = titulo.querySelector('.catSelecionado');
-        if (catCheckbox) {
-          catCheckbox.addEventListener('change', function(e) {
-            if (catCheckbox.checked) {
-              // Desmarca todos os itens dessa categoria
-              const itemCheckboxes = categoriasContainer.querySelectorAll(`.itemSelecionado`);
-              itemCheckboxes.forEach(cb => {
-                const idx = cb.getAttribute('data-index');
-                if (itens[idx] && itens[idx].categoria === cat.nome) {
-                  cb.checked = false;
-                }
-              });
-            }
-          });
-        }
-      }
-      
-        // Adiciona eventos no nome da categoria
-        const catNomeEl = titulo.querySelector('.cat-nome');
-        if (catNomeEl) {
-          let holdTimer = null;
-          let touchMoved = false;
-          if (modoEdicao) {
-            // Editar nome ao tocar e segurar
-            catNomeEl.addEventListener('touchstart', function(e) {
-              if (!modoEdicao) return;
-              if (e.touches.length > 1) return;
-              touchMoved = false;
-              holdTimer = setTimeout(() => {
-                // Troca <span> por <input>
-                const input = document.createElement('input');
-                input.type = 'text';
-                input.value = cat.nome;
-                input.className = 'cat-nome-edit';
-                input.style.fontSize = '1em';
-                input.style.width = (cat.nome.length + 2) + 'ch';
-                input.style.color = cat.cor || '';
-                input.style.background = 'inherit';
-                input.style.border = '1px solid #ccc';
-                input.style.borderRadius = '4px';
-                input.style.padding = '2px 6px';
-                input.style.marginLeft = '4px';
-                input.style.marginRight = '4px';
-                catNomeEl.replaceWith(input);
-                setTimeout(() => input.focus(), 10);
-                function saveEdit() {
-                  const novoNome = input.value.trim();
-                  if (novoNome && novoNome !== cat.nome) {
-                    if (categorias.some(c => c.nome === novoNome)) {
-                      alert('Já existe uma categoria com esse nome.');
-                      input.value = cat.nome;
-                      input.focus();
-                      return;
-                    }
-                    const nomeAntigo = cat.nome;
-                    cat.nome = novoNome;
-                    itens.forEach(item => {
-                      if (item.categoria === nomeAntigo) {
-                        item.categoria = novoNome;
-                      }
-                    });
-                    salvarDados();
-                    atualizarInterface();
-                  } else {
-                    atualizarInterface();
-                  }
-                }
-                input.addEventListener('blur', saveEdit);
-                input.addEventListener('keydown', function(ev) {
-                  if (ev.key === 'Enter') {
-                    input.blur();
-                  }
-                });
-              }, 400);
-            });
-            catNomeEl.addEventListener('touchmove', function() {
-              touchMoved = true;
-            });
-            catNomeEl.addEventListener('touchend', function(e) {
-              if (holdTimer) clearTimeout(holdTimer);
-              // Se não foi segurar (menos de 400ms) e não moveu, alterna colapso
-              if (!touchMoved && e.changedTouches && e.changedTouches.length === 1 && e.timeStamp - e.targetTouches[0]?.timeStamp < 400) {
-                categoriaToggleByNome(cat.nome);
-              }
-            });
-            catNomeEl.addEventListener('touchcancel', function(e) {
-              if (holdTimer) clearTimeout(holdTimer);
-            });
-            // Clique rápido também alterna colapso
-            catNomeEl.addEventListener('click', function(e) {
-              e.preventDefault();
-              categoriaToggleByNome(cat.nome);
-            });
-          } else {
-            // No modo normal, alterna colapso ao clicar/tocar no nome
-            catNomeEl.addEventListener('click', function(e) {
-              e.preventDefault();
-              categoriaToggleByNome(cat.nome);
-            });
-            catNomeEl.addEventListener('touchstart', function(e) {
-              if (e.touches.length > 1) return;
-              e.preventDefault();
-              categoriaToggleByNome(cat.nome);
-            });
-          }
-        }
-    // Função auxiliar para alternar colapso/expansão por nome
     function categoriaToggleByNome(nomeCat) {
       const categoria = categorias.find(c => c.nome === nomeCat);
       if (!categoria) return;
-      // Encontra o bloco e o wrapper correspondente
+
       const bloco = Array.from(categoriasContainer.querySelectorAll('.categoria-bloco')).find(div => {
         const span = div.querySelector('.cat-nome');
         return span && span.dataset.categoria === nomeCat;
       });
-      if (!bloco) {
-        categoria.colapsado = !categoria.colapsado;
-        salvarDados();
-        atualizarInterface();
-        return;
-      }
-      const wrapper = bloco.querySelector('.tabela-wrapper');
-      if (!wrapper) {
-        categoria.colapsado = !categoria.colapsado;
-        salvarDados();
-        atualizarInterface();
-        return;
-      }
-      if (!categoria.colapsado) {
-        // Vai colapsar
-        wrapper.style.height = `${wrapper.scrollHeight}px`;
-        // Força reflow para garantir a transição
-        void wrapper.offsetHeight;
-        wrapper.style.transition = 'height 0.4s ease';
-        wrapper.style.height = '0px';
-        categoria.colapsado = true;
-      } else {
-        // Vai expandir
-        wrapper.style.transition = 'height 0.4s ease';
-        wrapper.style.height = '0px';
-        // Força reflow
-        void wrapper.offsetHeight;
-        wrapper.style.height = `${wrapper.scrollHeight}px`;
-        categoria.colapsado = false;
-      }
+
+      categoria.colapsado = !categoria.colapsado;
       salvarDados();
-      // Após a transição, se expandido, define height:auto
+
+      const wrapper = bloco?.querySelector('.tabela-wrapper');
+      if (!wrapper) {
+        atualizarInterface();
+        return;
+      }
+
+      const startHeight = wrapper.scrollHeight;
+      wrapper.style.overflow = 'hidden';
+      wrapper.style.transition = 'height 0.35s ease';
+      wrapper.style.height = startHeight + 'px';
+      void wrapper.offsetHeight;
+      wrapper.style.height = categoria.colapsado ? '0px' : startHeight + 'px';
+
       wrapper.addEventListener('transitionend', function handler() {
         if (!categoria.colapsado) {
           wrapper.style.height = 'auto';
+          wrapper.style.overflow = '';
         }
         wrapper.removeEventListener('transitionend', handler);
       });
     }
 
-      const wrapper = document.createElement('div');
-      wrapper.className = 'tabela-wrapper';
-      if (cat.colapsado) wrapper.style.height = '0px';
-
-      const itensOrdenados = itens
-        .filter(item => item.categoria === cat.nome && !item.oculto)
-        .sort((a, b) => a.nome.toLowerCase().localeCompare(b.nome.toLowerCase()));
-
-      itensOrdenados.forEach(item => {
-        const indexReal = itens.indexOf(item);
-        const linha = document.createElement('div');
-        linha.className = 'item-linha';
-        
-        // Criar checkbox seguramente
-        if (modoEdicao) {
-          const checkbox = document.createElement('input');
-          checkbox.type = 'checkbox';
-          checkbox.className = 'itemSelecionado';
-          checkbox.dataset.index = indexReal;
-          linha.appendChild(checkbox);
-        }
-        
-        // Criar div para nome do item (usar textContent para segurança)
-        const itemNomeDiv = document.createElement('div');
-        itemNomeDiv.className = 'item-nome';
-        itemNomeDiv.dataset.index = indexReal;
-        itemNomeDiv.textContent = item.nome;  // ✅ SEGURO: textContent, não innerHTML
-        if (cat.cor) itemNomeDiv.style.color = cat.cor;
-        linha.appendChild(itemNomeDiv);
-        
-        // Criar div para quantidade e valor
-        const itemCentro = document.createElement('div');
-        itemCentro.className = 'item-centro';
-        
-        const qtdInput = document.createElement('input');
-        qtdInput.type = 'number';
-        qtdInput.className = 'quantidade';
-        qtdInput.value = item.qtd || '';
-        qtdInput.min = '0';
-        qtdInput.dataset.index = indexReal;
-        if (cat.cor) qtdInput.style.color = cat.cor;
-        itemCentro.appendChild(qtdInput);
-        
-        const valorInput = document.createElement('input');
-        valorInput.type = 'number';
-        valorInput.className = 'valorUnitario';
-        valorInput.value = item.valor || '';
-        valorInput.step = '0.01';
-        valorInput.dataset.index = indexReal;
-        if (cat.cor) valorInput.style.color = cat.cor;
-        itemCentro.appendChild(valorInput);
-        
-        linha.appendChild(itemCentro);
-
-        // Adiciona evento de toque prolongado ao nome do item para edição
-        const itemNomeEl = linha.querySelector('.item-nome');
-        if (itemNomeEl) {
-          let holdTimer = null;
-          let touchMoved = false;
-          
-          itemNomeEl.addEventListener('touchstart', function(e) {
-            if (e.touches.length > 1) return;
-            touchMoved = false;
-            holdTimer = setTimeout(() => {
-              // Troca <div> por <input> para editar
-              const input = document.createElement('input');
-              input.type = 'text';
-              input.value = item.nome;
-              input.style.fontSize = 'inherit';
-              input.style.color = cat.cor || 'inherit';
-              input.style.background = 'inherit';
-              input.style.border = '1px solid #ccc';
-              input.style.borderRadius = '4px';
-              input.style.padding = '4px 6px';
-              input.style.marginLeft = '15px';
-              input.style.textAlign = 'left';
-              input.style.fontStyle = 'italic';
-              input.style.flex = '1';
-              input.style.minWidth = '80px';
-              itemNomeEl.replaceWith(input);
-              setTimeout(() => input.focus(), 10);
-              
-              function saveEdit() {
-                const novoNome = input.value.trim();
-                if (novoNome && novoNome !== item.nome) {
-                  // Verifica se já existe item com esse nome na mesma categoria
-                  if (itens.some(it => it.categoria === cat.nome && it.nome.toLowerCase() === novoNome.toLowerCase() && it !== item)) {
-                    alert('Já existe um item com esse nome nesta categoria.');
-                    input.value = item.nome;
-                    input.focus();
-                    return;
-                  }
-                  item.nome = novoNome;
-                  salvarDados();
-                  atualizarInterface();
-                } else {
-                  atualizarInterface();
-                }
-              }
-              
-              input.addEventListener('blur', saveEdit);
-              input.addEventListener('keydown', function(ev) {
-                if (ev.key === 'Enter') {
-                  input.blur();
-                }
-              });
-            }, 400);
-          });
-          
-          itemNomeEl.addEventListener('touchmove', function() {
-            touchMoved = true;
-          });
-          
-          itemNomeEl.addEventListener('touchend', function(e) {
-            if (holdTimer) clearTimeout(holdTimer);
-          });
-          
-          itemNomeEl.addEventListener('touchcancel', function(e) {
-            if (holdTimer) clearTimeout(holdTimer);
-          });
-        }
-
-        wrapper.appendChild(linha);
-      });
-
-      // ✅ Aplica a cor a fonte do título da categoria, se existir
-      if (cat.cor) {
-        titulo.style.color = cat.cor;        
-      }
-
-      bloco.appendChild(wrapper);
-      categoriasContainer.appendChild(bloco);
-
-      // Se estamos em modo edição com um token válido, aplica fade-in nas checkboxes
-      if (modoEdicao && fadeToken) {
-        // checkbox da categoria
-        const catCb = bloco.querySelector('.catSelecionado');
-        if (catCb && catCb.dataset.fadetoken !== String(fadeToken)) {
-          catCb.classList.add('fade-in');
-          catCb.dataset.fadetoken = String(fadeToken);
-          catCb.addEventListener('animationend', function() { catCb.classList.remove('fade-in'); }, { once: true });
-        }
-
-        // checkboxes dos itens
-        const itemCbs = bloco.querySelectorAll('.itemSelecionado');
-        itemCbs.forEach(cb => {
-          if (cb.dataset.fadetoken !== String(fadeToken)) {
-            cb.classList.add('fade-in');
-            cb.dataset.fadetoken = String(fadeToken);
-            cb.addEventListener('animationend', function() { cb.classList.remove('fade-in'); }, { once: true });
-          }
-        });
-      }
-    });
-
-    atualizarTotais();
-  }
-
-  categoriasContainer.addEventListener('input', function(e) {
-    const linha = e.target.closest('.item-linha');
-    const index = parseInt(e.target.getAttribute('data-index'));
-    if (!linha || isNaN(index) || !itens[index]) return;
-
-    const qtdInput = linha.querySelector('.quantidade');
-    const valorInput = linha.querySelector('.valorUnitario');
-
-    const qtd = parseFloat(qtdInput?.value) || 0;
-    const valor = parseFloat(valorInput?.value) || 0;
-
-    itens[index].qtd = qtd;
-    itens[index].valor = valor;   
-
-    salvarDados();
-    atualizarTotais();
-  });
-
-  function ajustarLarguraInput(input) {
-    input.style.width = 'auto';
-    input.style.width = (input.value.length + 1) + 'ch';
-  }
-
-  function atualizarTotais() {
-    let total = 0;
-    itens.forEach(item => {
-      total += (item.qtd * item.valor || 0);
-    });
-    valorTotalSpan.textContent = total.toFixed(2);
-  }
-
-  function removerSelecionados() {
-    // Remover itens selecionados
-    const itensSelecionados = document.querySelectorAll('.itemSelecionado:checked');
-    itensSelecionados.forEach(input => {
-      const index = parseInt(input.dataset.index);
-      if (!isNaN(index)) {
-        itens.splice(index, 1);
-      }
-    });
-
-    // Remover categorias selecionadas (com confirmação)
-    const categoriasSelecionadas = document.querySelectorAll('.catSelecionado:checked');
-    if (categoriasSelecionadas.length > 0) {
-      // Coletar nomes das categorias a serem deletadas
-      const nomesCategorias = Array.from(categoriasSelecionadas).map(input => input.dataset.categoria);
-      
-      // Se houver mais de uma, construir mensagem com todos os nomes; se apenas uma, mensagem singular
-      let mensagem;
-      if (nomesCategorias.length === 1) {
-        mensagem = `Tem certeza que deseja apagar toda a categoria "${nomesCategorias[0]}"?`;
-      } else {
-        mensagem = `Tem certeza que deseja apagar as seguintes categorias?\n\n${nomesCategorias.map(n => `• ${n}`).join('\n')}`;
-      }
-
-      // Pedir confirmação
-      const confirmacao = confirm(mensagem);
-      if (!confirmacao) return; // Cancelar operação
+    function iniciarArrasteCategoria(nomeCategoria, bloco, e) {
+      if (modoExclusao || isArrastandoCategoria) return;
+      e.preventDefault();
+      e.stopPropagation();
+      isArrastandoCategoria = true;
+      arrastandoCategoria = nomeCategoria;
+      arrastePendenteOrdem = false;
+      bloco.classList.add('dragging');
+      document.body.classList.add('arrastando-categoria');
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
     }
 
-    // Proceder com remoção das categorias
-    categoriasSelecionadas.forEach(input => {
-      const nome = input.dataset.categoria;
-      if (nome) {
+    function finalizarArrasteCategoria() {
+      if (!isArrastandoCategoria) return;
+      isArrastandoCategoria = false;
+      arrastandoCategoria = null;
+      document.body.classList.remove('arrastando-categoria');
+      categoriasContainer.querySelectorAll('.categoria-bloco.dragging').forEach(el => el.classList.remove('dragging'));
+      if (arrastePendenteOrdem) {
+        arrastePendenteOrdem = false;
+        salvarDados();
+        atualizarInterface();
+      }
+    }
+
+    window.addEventListener('pointermove', function(e) {
+      if (!isArrastandoCategoria) return;
+      e.preventDefault();
+      const targetTitulo = Array.from(categoriasContainer.querySelectorAll('.categoria-titulo')).find(t => {
+        const rect = t.getBoundingClientRect();
+        return e.clientY >= rect.top && e.clientY <= rect.bottom;
+      });
+      if (!targetTitulo) return;
+      const targetNome = targetTitulo.dataset.categoria;
+      if (!targetNome || targetNome === arrastandoCategoria) return;
+
+      const sourceIndex = categorias.findIndex(c => c.nome === arrastandoCategoria);
+      const targetIndex = categorias.findIndex(c => c.nome === targetNome);
+      if (sourceIndex === -1 || targetIndex === -1) return;
+
+      const [moved] = categorias.splice(sourceIndex, 1);
+      categorias.splice(targetIndex, 0, moved);
+      arrastePendenteOrdem = true;
+
+      const sourceBlock = Array.from(categoriasContainer.querySelectorAll('.categoria-bloco')).find(div =>
+        div.querySelector('.categoria-titulo')?.dataset.categoria === arrastandoCategoria
+      );
+      const targetBlock = targetTitulo.closest('.categoria-bloco');
+      if (sourceBlock && targetBlock && sourceBlock !== targetBlock) {
+        if (sourceIndex < targetIndex) {
+          targetBlock.after(sourceBlock);
+        } else {
+          targetBlock.before(sourceBlock);
+        }
+      }
+    }, { passive: false });
+
+    window.addEventListener('pointerup', finalizarArrasteCategoria);
+    window.addEventListener('pointercancel', finalizarArrasteCategoria);
+
+    function attachLongPress(el, onLongPress, delay = 550, tolerance = 12) {
+      let timer = null;
+      let startX = 0;
+      let startY = 0;
+      let triggeredAt = 0;
+
+      const cancel = () => {
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+      };
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        cancel();
+        timer = setTimeout(() => {
+          timer = null;
+          triggeredAt = Date.now();
+          onLongPress(e);
+        }, delay);
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!timer) return;
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > tolerance) {
+          cancel();
+        }
+      });
+
+      el.addEventListener('pointerup', cancel);
+      el.addEventListener('pointercancel', cancel);
+      el.addEventListener('contextmenu', (e) => {
+        if (timer || Date.now() - triggeredAt < 800) {
+          e.preventDefault();
+        }
+      });
+
+      return () => Date.now() - triggeredAt < 400;
+    }
+
+    function startInlineEdit(targetEl, initialValue, onCommit) {
+      if (!targetEl || !targetEl.parentNode) return;
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = initialValue;
+      input.className = 'inline-edit-input';
+      input.style.cssText = 'flex:1;min-width:80px;padding:2px 6px;border-radius:4px;border:1px solid #66aaff;background:#fff;color:#1e1e1e;font:inherit;';
+
+      const parent = targetEl.parentNode;
+      parent.replaceChild(input, targetEl);
+      input.focus();
+      input.select();
+
+      let finished = false;
+      const finish = (save) => {
+        if (finished) return;
+        finished = true;
+        const nextValue = input.value.trim();
+        if (save && nextValue && nextValue !== initialValue) {
+          onCommit(nextValue);
+        } else {
+          atualizarInterface();
+        }
+      };
+
+      input.addEventListener('blur', () => finish(true));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          input.blur();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          finished = true;
+          atualizarInterface();
+        }
+      });
+    }
+
+    function atualizarInterface() {
+      categoriasContainer.innerHTML = '';
+
+      categorias.forEach(cat => {
+        if (cat.oculto) return;
+
+        const bloco = document.createElement('div');
+        bloco.className = 'categoria-bloco';
+
+        const cabecalho = document.createElement('div');
+        cabecalho.className = 'categoria-cabecalho';
+
+        const titulo = document.createElement('div');
+        titulo.className = 'categoria-titulo';
+        titulo.dataset.categoria = cat.nome;
+        if (cat.cor) titulo.style.color = cat.cor;
+        if (modoExclusao && categoriasParaExcluir.has(cat.nome)) {
+          titulo.classList.add('highlight-exclusao');
+        }
+
+        const catNomeSpan = document.createElement('span');
+        catNomeSpan.className = 'cat-nome';
+        catNomeSpan.dataset.categoria = cat.nome;
+        catNomeSpan.textContent = cat.nome;
+        titulo.appendChild(catNomeSpan);
+
+        const foiToqueLongoCat = attachLongPress(catNomeSpan, (e) => {
+          if (modoExclusao || modoPaleta) return;
+          e.stopPropagation();
+          startInlineEdit(catNomeSpan, cat.nome, (novoNome) => {
+            const duplicada = categorias.some(
+              c => c !== cat && c.nome.toLowerCase() === novoNome.toLowerCase()
+            );
+            if (duplicada) {
+              alert('Já existe uma categoria com esse nome.');
+              atualizarInterface();
+              return;
+            }
+            const antigoNome = cat.nome;
+            cat.nome = novoNome;
+            itens.forEach(it => {
+              if (it.categoria === antigoNome) it.categoria = novoNome;
+            });
+            salvarDados();
+            atualizarInterface();
+          });
+        });
+
+        titulo.addEventListener('click', function(e) {
+          if (modoExclusao) return;
+          if (foiToqueLongoCat()) {
+            e.stopPropagation();
+            return;
+          }
+          if (modoPaleta) {
+            abrirColorPicker(cat.nome, e);
+            return;
+          }
+          categoriaToggleByNome(cat.nome);
+        });
+
+        titulo.addEventListener('pointerdown', function() {
+          if (modoExclusao) return;
+          bloco.classList.add('touched');
+          setTimeout(() => bloco.classList.remove('touched'), 300);
+        });
+
+        const controles = document.createElement('div');
+        controles.className = 'categoria-controles';
+
+        const handle = document.createElement('button');
+        handle.className = 'categoria-handle';
+        handle.type = 'button';
+        handle.title = 'Reordenar categoria';
+        handle.innerHTML = '<svg viewBox="0 0 24 24"><line x1="6" y1="8" x2="18" y2="8"></line><line x1="6" y1="16" x2="18" y2="16"></line></svg>';
+        handle.addEventListener('pointerdown', function(e) {
+          iniciarArrasteCategoria(cat.nome, bloco, e);
+        });
+        controles.appendChild(handle);
+
+        if (modoExclusao) {
+          const botaoSelecao = document.createElement('button');
+          botaoSelecao.className = 'categoria-botao-selecao';
+          botaoSelecao.type = 'button';
+          const isSelected = categoriasParaExcluir.has(cat.nome);
+          botaoSelecao.textContent = isSelected ? '✕' : '○';
+          if (isSelected) botaoSelecao.classList.add('selecionado');
+          botaoSelecao.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (isSelected) categoriasParaExcluir.delete(cat.nome);
+            else categoriasParaExcluir.add(cat.nome);
+            atualizarInterface();
+          });
+          controles.appendChild(botaoSelecao);
+        }
+
+        cabecalho.appendChild(titulo);
+        cabecalho.appendChild(controles);
+        bloco.appendChild(cabecalho);
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'tabela-wrapper';
+        if (cat.colapsado) wrapper.style.height = '0px';
+
+        const itensOrdenados = itens
+          .filter(item => item.categoria === cat.nome && !item.oculto)
+          .sort((a, b) => a.nome.toLowerCase().localeCompare(b.nome.toLowerCase()));
+
+        itensOrdenados.forEach(item => {
+          const indexReal = itens.indexOf(item);
+          const linha = document.createElement('div');
+          linha.className = 'item-linha';
+
+          if (modoExclusao) {
+            const botaoSelecaoItem = document.createElement('button');
+            botaoSelecaoItem.className = 'categoria-botao-selecao';
+            botaoSelecaoItem.type = 'button';
+            const isSelected = itensParaExcluir.has(indexReal);
+            botaoSelecaoItem.textContent = isSelected ? '✕' : '○';
+            if (isSelected) botaoSelecaoItem.classList.add('selecionado');
+            botaoSelecaoItem.addEventListener('click', function(e) {
+              e.stopPropagation();
+              if (isSelected) itensParaExcluir.delete(indexReal);
+              else itensParaExcluir.add(indexReal);
+              atualizarInterface();
+            });
+            linha.appendChild(botaoSelecaoItem);
+          }
+
+          const itemNomeDiv = document.createElement('div');
+          itemNomeDiv.className = 'item-nome';
+          itemNomeDiv.dataset.index = indexReal;
+          itemNomeDiv.textContent = item.nome;
+          if (cat.cor) itemNomeDiv.style.color = cat.cor;
+          linha.appendChild(itemNomeDiv);
+
+          const itemCentro = document.createElement('div');
+          itemCentro.className = 'item-centro';
+
+          const qtdInput = document.createElement('input');
+          qtdInput.type = 'number';
+          qtdInput.className = 'quantidade';
+          qtdInput.value = item.qtd || '';
+          qtdInput.min = '0';
+          qtdInput.placeholder = 'Qtd';
+          qtdInput.dataset.index = indexReal;
+          if (cat.cor) qtdInput.style.color = cat.cor;
+          itemCentro.appendChild(qtdInput);
+
+          const valorInput = document.createElement('input');
+          valorInput.type = 'number';
+          valorInput.className = 'valorUnitario';
+          valorInput.value = item.valor || '';
+          valorInput.step = '0.01';
+          valorInput.placeholder = 'R$';
+          valorInput.dataset.index = indexReal;
+          if (cat.cor) valorInput.style.color = cat.cor;
+          itemCentro.appendChild(valorInput);
+
+          linha.appendChild(itemCentro);
+
+          attachLongPress(itemNomeDiv, (e) => {
+            if (modoExclusao) return;
+            e.stopPropagation();
+            startInlineEdit(itemNomeDiv, item.nome, (novoNome) => {
+              if (itens.some(it => it.categoria === cat.nome && it.nome.toLowerCase() === novoNome.toLowerCase() && it !== item)) {
+                alert('Já existe um item com esse nome nesta categoria.');
+                atualizarInterface();
+                return;
+              }
+              item.nome = novoNome;
+              salvarDados();
+              atualizarInterface();
+            });
+          });
+
+          wrapper.appendChild(linha);
+        });
+
+        // Item fantasma
+        const fantasmaItem = document.createElement('div');
+        fantasmaItem.className = 'item-fantasma';
+
+        const fantasmaItemNome = document.createElement('span');
+        fantasmaItemNome.className = 'fantasma-item-nome';
+        fantasmaItemNome.textContent = 'Novo item';
+        fantasmaItemNome.contentEditable = 'false';
+
+        let isAddingItem = false;
+        fantasmaItemNome.addEventListener('pointerdown', function() {
+          if (fantasmaItemNome.textContent === 'Novo item') fantasmaItemNome.textContent = '';
+          fantasmaItemNome.contentEditable = 'true';
+          fantasmaItemNome.focus();
+        });
+        fantasmaItemNome.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            fantasmaItemBotao.click();
+          }
+        });
+        fantasmaItemNome.addEventListener('blur', function() {
+          fantasmaItemNome.contentEditable = 'false';
+          if (!isAddingItem && !fantasmaItemNome.textContent.trim()) {
+            fantasmaItemNome.textContent = 'Novo item';
+          }
+        });
+
+        const fantasmaItemCentro = document.createElement('div');
+        fantasmaItemCentro.className = 'fantasma-item-centro';
+
+        const fantasmaItemBotao = document.createElement('button');
+        fantasmaItemBotao.className = 'fantasma-item-botao';
+        fantasmaItemBotao.type = 'button';
+        fantasmaItemBotao.title = 'Adicionar item';
+        fantasmaItemBotao.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>';
+
+        fantasmaItemBotao.addEventListener('pointerdown', function(e) {
+          e.preventDefault();
+          isAddingItem = true;
+        });
+
+        fantasmaItemBotao.addEventListener('click', function() {
+          const nome = fantasmaItemNome.textContent.trim();
+          if (!nome || nome === 'Novo item') {
+            alert('Digite um nome para o item.');
+            isAddingItem = false;
+            return;
+          }
+          if (itens.some(it => it.categoria === cat.nome && it.nome.toLowerCase() === nome.toLowerCase())) {
+            alert('Já existe um item com esse nome nesta categoria.');
+            isAddingItem = false;
+            return;
+          }
+          itens.push({ nome, categoria: cat.nome, qtd: 0, valor: 0, oculto: false });
+          salvarDados();
+          atualizarInterface();
+          isAddingItem = false;
+        });
+
+        fantasmaItemCentro.appendChild(fantasmaItemBotao);
+        fantasmaItem.appendChild(fantasmaItemNome);
+        fantasmaItem.appendChild(fantasmaItemCentro);
+        wrapper.appendChild(fantasmaItem);
+
+        bloco.appendChild(wrapper);
+        categoriasContainer.appendChild(bloco);
+      });
+
+      // Categoria fantasma
+      const fantasmaBloco = document.createElement('div');
+      fantasmaBloco.className = 'categoria-fantasma';
+
+      const fantasmaNome = document.createElement('span');
+      fantasmaNome.className = 'fantasma-nome';
+      fantasmaNome.textContent = 'Nova categoria';
+      fantasmaNome.contentEditable = 'false';
+
+      let isAddingCategory = false;
+      fantasmaNome.addEventListener('pointerdown', function() {
+        if (fantasmaNome.textContent === 'Nova categoria') fantasmaNome.textContent = '';
+        fantasmaNome.contentEditable = 'true';
+        fantasmaNome.focus();
+      });
+      fantasmaNome.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          fantasmaBotao.click();
+        }
+      });
+      fantasmaNome.addEventListener('blur', function() {
+        fantasmaNome.contentEditable = 'false';
+        if (!isAddingCategory && !fantasmaNome.textContent.trim()) {
+          fantasmaNome.textContent = 'Nova categoria';
+        }
+      });
+
+      const fantasmaBotao = document.createElement('button');
+      fantasmaBotao.className = 'fantasma-botao';
+      fantasmaBotao.type = 'button';
+      fantasmaBotao.title = 'Adicionar categoria';
+      fantasmaBotao.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 19V6"></path><path d="M5 12l7-7 7 7"></path><path d="M5 19h14"></path></svg>';
+
+      fantasmaBotao.addEventListener('pointerdown', function(e) {
+        e.preventDefault();
+        isAddingCategory = true;
+      });
+
+      fantasmaBotao.addEventListener('click', function() {
+        const nome = fantasmaNome.textContent.trim();
+        if (!nome || nome === 'Nova categoria') {
+          alert('Digite um nome para a categoria.');
+          isAddingCategory = false;
+          return;
+        }
+        if (categorias.some(c => c.nome.toLowerCase() === nome.toLowerCase())) {
+          alert('Já existe uma categoria com esse nome.');
+          isAddingCategory = false;
+          return;
+        }
+        categorias.push({ nome, oculto: false, colapsado: false, cor: getNextPastelColor() });
+        salvarDados();
+        atualizarInterface();
+        isAddingCategory = false;
+      });
+
+      fantasmaBloco.appendChild(fantasmaNome);
+      fantasmaBloco.appendChild(fantasmaBotao);
+      categoriasContainer.appendChild(fantasmaBloco);
+
+      atualizarTotais();
+      updateHeaderSpacing();
+    }
+
+    categoriasContainer.addEventListener('input', function(e) {
+      const linha = e.target.closest('.item-linha');
+      const index = parseInt(e.target.dataset.index, 10);
+      if (!linha || isNaN(index) || !itens[index]) return;
+
+      const qtd = parseFloat(linha.querySelector('.quantidade')?.value) || 0;
+      const valor = parseFloat(linha.querySelector('.valorUnitario')?.value) || 0;
+      itens[index].qtd = qtd;
+      itens[index].valor = valor;
+      salvarDados();
+      atualizarTotais();
+    });
+
+    function atualizarTotais() {
+      const total = itens.reduce((acc, item) => acc + ((parseFloat(item.qtd) || 0) * (parseFloat(item.valor) || 0)), 0);
+      valorTotalSpan.textContent = total.toFixed(2);
+    }
+
+    function removerSelecionados() {
+      if (!modoExclusao) return;
+      const totalSel = categoriasParaExcluir.size + itensParaExcluir.size;
+      if (totalSel === 0) {
+        alert('Nenhum item ou categoria selecionado para exclusão.');
+        return;
+      }
+      const nomesCats = Array.from(categoriasParaExcluir);
+      const indicesItens = Array.from(itensParaExcluir);
+
+      let msg = 'Tem certeza que deseja apagar?\n\n';
+      if (nomesCats.length) msg += 'Categorias:\n' + nomesCats.map(n => `• ${n}`).join('\n') + '\n\n';
+      if (indicesItens.length) msg += 'Itens:\n' + indicesItens.map(i => itens[i]?.nome).filter(Boolean).join(', ');
+      if (!confirm(msg)) return;
+
+      nomesCats.forEach(nome => {
         categorias = categorias.filter(c => c.nome !== nome);
         itens = itens.filter(i => i.categoria !== nome);
-      }
-    });
+      });
+      indicesItens.sort((a, b) => b - a).forEach(idx => itens.splice(idx, 1));
 
-    salvarDados();
-    atualizarInterface();
-  }
+      categoriasParaExcluir.clear();
+      itensParaExcluir.clear();
+      modoExclusao = false;
+      document.body.classList.remove('modo-exclusao');
+      const btn = document.getElementById('botaoRemover');
+      if (btn) { btn.style.borderColor = ''; btn.style.backgroundColor = ''; }
 
-  function ocultarSelecionados() {
-    // Atualiza os valores de quantidade no array `itens` antes de aplicar a lógica
-    ocultarSemQuantidade = true;
-    const camposQtd = document.querySelectorAll('.quantidade');
-    camposQtd.forEach(input => {
-      const index = input.dataset.index;
-      if (index !== undefined) {
-        itens[index].qtd = input.value.trim();
-      }
-    });
+      salvarDados();
+      atualizarInterface();
+    }
 
-    // Oculta os itens com quantidade vazia ou zero
-    itens.forEach(item => {
-      const qtd = item.qtd?.toString().trim();
-      item.oculto = !qtd || parseFloat(qtd) === 0;
-    });
-
-    // Oculta categorias selecionadas
-    const categoriasSelecionadas = document.querySelectorAll('.catSelecionado:checked');
-    categoriasSelecionadas.forEach(input => {
-      const nome = input.dataset.categoria;
-      const categoria = categorias.find(c => c.nome === nome);
-      if (categoria) {
-        categoria.oculto = true;
-      }
-    });
-
-    salvarDados();
-    atualizarInterface();
-  }
-
-  function mostrarOcultos() {
-    // Mostrar todos os itens ocultos
-    ocultarSemQuantidade = false;
-    itens.forEach(item => {
-      item.oculto = false;
-    });
-
-    // Mostrar todas as categorias ocultas
-    categorias.forEach(cat => {
-      cat.oculto = false;
-    });
-
-    salvarDados();
-    atualizarInterface();
-  }
-
-  function limparCamposNumericos() {
-    if (confirm('Deseja realmente apagar todas as quantidades e valores?')) {
+    function ocultarSelecionados() {
+      ocultarSemQuantidade = true;
       itens.forEach(item => {
-        item.qtd = 0;
-        item.valor = 0;
+        const qtd = parseFloat(item.qtd);
+        item.oculto = isNaN(qtd) || qtd <= 0;
       });
       salvarDados();
       atualizarInterface();
     }
-  }
 
-  let ocultosVisiveis = false;
-
-  function alternarOcultos() {
-    // Determina o estado atual de exibição de ocultos.
-    // Preferimos a indicação persistida em localStorage; se não existir,
-    // inferimos a partir dos dados (itens/categorias marcados como ocultos).
-    const stored = localStorage.getItem('ocultosVisiveis');
-    let atualmenteMostrandoOcultos;
-    if (stored === 'true' || stored === 'false') {
-      atualmenteMostrandoOcultos = stored === 'true';
-    } else {
-      // Se não há flag salva, inferimos: se houver algum item/categoria oculto,
-      // então atualmente os ocultos NÃO estão sendo mostrados (flag false).
-      const temItensOcultos = itens.some(it => it.oculto);
-      const temCategoriasOcultas = categorias.some(cat => cat.oculto);
-      atualmenteMostrandoOcultos = temItensOcultos || temCategoriasOcultas ? false : false;
-      // note: inferimos como 'false' porque se existem itens/categorias com .oculto=true,
-      // isso significa que eles estão atualmente ocultos (não mostrados).
+    function mostrarOcultos() {
+      ocultarSemQuantidade = false;
+      itens.forEach(item => { item.oculto = false; });
+      categorias.forEach(cat => { cat.oculto = false; });
+      salvarDados();
+      atualizarInterface();
     }
 
-    // Novo estado será o inverso do que está efetivamente mostrado
-    const novoEstado = !atualmenteMostrandoOcultos;
-    ocultosVisiveis = novoEstado;
-
-    const botao = document.getElementById('botaoToggleOcultos');
-    // Exibe olho aberto quando os itens ocultos estão visíveis; macaco quando estão ocultos
-    botao.textContent = ocultosVisiveis ? '👁️' : '🙈';
-
-    // Salva o estado e executa a ação correspondente
-    localStorage.setItem('ocultosVisiveis', ocultosVisiveis ? 'true' : 'false');
-    if (ocultosVisiveis) {
-      mostrarOcultos();
-    } else {
-      ocultarSelecionados();
+    function limparCamposNumericos() {
+      if (!confirm('Deseja realmente apagar todas as quantidades e valores?')) return;
+      itens.forEach(item => { item.qtd = 0; item.valor = 0; });
+      salvarDados();
+      atualizarInterface();
     }
 
-    // Garante atualização imediata — re-render leve
-    setTimeout(() => atualizarInterface(), 20);
-  }   
-
-  function alternarModoEdicao() {
-    modoEdicao = !modoEdicao;
-    const botao = document.getElementById('botaoEditar');
-    botao.textContent = modoEdicao ? '⬅️' : '⚙️';
-
-    // Atualiza o ícone do botão submit conforme o modo: importação em modo edição, impressora em modo normal
-    const submitBtnEl = document.getElementById('submitBtn');
-    if (submitBtnEl) submitBtnEl.textContent = modoEdicao ? '📥' : '🖨️';
-
-    // Adiciona ou remove a classe no <body>
-    document.body.classList.toggle('modo-edicao', modoEdicao);
-    // atribui/limpa token para controlar animação única das checkboxes
-    if (modoEdicao) {
-      fadeToken = Date.now();
-    } else {
-      fadeToken = null;
+    function alternarOcultos() {
+      ocultosVisiveis = !ocultosVisiveis;
+      localStorage.setItem('ocultosVisiveis', String(ocultosVisiveis));
+      const botao = document.getElementById('botaoToggleOcultos');
+      if (botao) botao.textContent = ocultosVisiveis ? '👁️' : '🙈';
+      if (ocultosVisiveis) mostrarOcultos();
+      else ocultarSelecionados();
     }
 
-    // Aplica fade-in 
-    if (modoEdicao) {
-      const elementosComFade = [
-        document.getElementById('item'),
-        document.getElementById('novaCategoria'),        
-        //document.querySelector('form button') // botão "Adicionar"
-      ];
-
-      elementosComFade.forEach(el => {
-        if (el) el.classList.add('fade-in');
-      });
-
-    } else {
-        const elementos = document.querySelectorAll('.fade-in');
-        elementos.forEach(el => {
-          el.classList.remove('fade-in');
-        });
-      }
-
-    // Adiciona ou remove checkbox do total para permitir seleção da cor
-    try {
-      // Adiciona ou remove checkbox do título principal para permitir seleção da cor
-      const tituloEl = document.getElementById('tituloPrincipal');
-      if (tituloEl) {
-        if (modoEdicao) {
-          if (!tituloEl.querySelector('.tituloSelecionado')) {
-            const cbt = document.createElement('input');
-            cbt.type = 'checkbox';
-            cbt.className = 'tituloSelecionado';
-            cbt.title = 'Selecionar título para alterar cor';
-            cbt.style.marginRight = '8px';
-            if (fadeToken) {
-              cbt.classList.add('fade-in');
-              cbt.dataset.fadetoken = String(fadeToken);
-              cbt.addEventListener('animationend', function() { cbt.classList.remove('fade-in'); }, { once: true });
-            }
-            tituloEl.insertBefore(cbt, tituloEl.firstChild);
-          }
+    function alternarModoExclusao() {
+      const btn = document.getElementById('botaoRemover');
+      if (modoExclusao) {
+        if (categoriasParaExcluir.size === 0 && itensParaExcluir.size === 0) {
+          modoExclusao = false;
+          document.body.classList.remove('modo-exclusao');
+          if (btn) { btn.style.borderColor = ''; btn.style.backgroundColor = ''; }
+          atualizarInterface();
         } else {
-          const existingT = tituloEl.querySelector('.tituloSelecionado');
-          if (existingT) existingT.remove();
+          removerSelecionados();
         }
-      }
-
-      const totalEl = document.querySelector('.total');
-      if (totalEl) {
-        if (modoEdicao) {
-          if (!totalEl.querySelector('.totalSelecionado')) {
-            const cb = document.createElement('input');
-            cb.type = 'checkbox';
-            cb.className = 'totalSelecionado';
-            cb.title = 'Selecionar total para alterar cor';
-            cb.style.marginRight = '8px';
-            // Aplicar animação fade-in se houver token (mesma lógica das checkboxes de itens/categorias)
-            if (fadeToken) {
-              cb.classList.add('fade-in');
-              cb.dataset.fadetoken = String(fadeToken);
-              cb.addEventListener('animationend', function() { cb.classList.remove('fade-in'); }, { once: true });
-            }
-            totalEl.insertBefore(cb, totalEl.firstChild);
-          }
-        } else {
-          const existing = totalEl.querySelector('.totalSelecionado');
-          if (existing) existing.remove();
-        }
-      }
-    } catch (e) { /* ignore */ }
-
-    atualizarInterface();
-  }
-
-  document.body.classList.add('dark', 'modo-compacto');
-  carregarDados();
-
-  // Define o ícone inicial do botão submit conforme o modo atual (normal -> impressora, edição -> importação)
-  (function initSubmitIcon() {
-    const submitBtnEl = document.getElementById('submitBtn');
-    if (submitBtnEl) submitBtnEl.textContent = modoEdicao ? '📥' : '🖨️';
-  })();
-
-  categoriasContainer.addEventListener('click', function(e) {
-    if (e.target.classList.contains('toggleCategoria')) {
-      const nome = e.target.dataset.categoria;
-      const categoria = categorias.find(c => c.nome === nome);
-      if (!categoria) return;
-
-      const bloco = e.target.closest('.categoria-bloco');
-      const wrapper = bloco.querySelector('.tabela-wrapper');
-
-      if (categoria.colapsado) {
-        wrapper.style.height = '0px';
-        wrapper.style.overflow = 'hidden';
-        wrapper.style.transition = 'height 0.4s ease';
-        requestAnimationFrame(() => {
-          wrapper.style.height = `${wrapper.scrollHeight}px`;
-        });
       } else {
-        wrapper.style.height = `${wrapper.scrollHeight}px`;
-        wrapper.style.overflow = 'hidden';
-        wrapper.style.transition = 'height 0.4s ease';
-        requestAnimationFrame(() => {
-          wrapper.style.height = '0px';
-        });
-      }
-
-      setTimeout(() => {
-        categoria.colapsado = !categoria.colapsado;
-        salvarDados();
+        modoExclusao = true;
+        modoPaleta = false;
+        categoriasParaExcluir.clear();
+        itensParaExcluir.clear();
+        document.body.classList.add('modo-exclusao');
+        if (btn) { btn.style.borderColor = '#d32f2f'; btn.style.backgroundColor = '#4a2e2e'; }
+        const btnPaleta = document.getElementById('botaoPaleta');
+        if (btnPaleta) btnPaleta.style.backgroundColor = '';
         atualizarInterface();
-      }, 400);
-    }
-  });
-
-  window.onload = function() {
-    carregarDados();
-    atualizarInterface();
-
-    if (ocultarSemQuantidade) {
-      ocultarSelecionados();
-    }
-  }
-  
-  // Função para abrir pop-up de exportação com botões "CSV" e "JSON"
-  function mostrarDialogoExportacao() {
-    // overlay
-    const overlay = document.createElement('div');
-    overlay.className = 'export-modal-overlay';
-
-    const modal = document.createElement('div');
-    modal.className = 'export-modal';
-    modal.innerHTML = `
-      <div class="export-modal-title">Escolha o formato de exportação</div>
-      <div class="export-modal-buttons">
-        <button id="exportCSVBtn">CSV</button>
-        <button id="exportJSONBtn">JSON</button>
-      </div>
-    `;
-
-    overlay.appendChild(modal);
-    document.body.appendChild(overlay);
-
-    const csvBtn = document.getElementById('exportCSVBtn');
-    const jsonBtn = document.getElementById('exportJSONBtn');
-
-    function cleanup() {
-      overlay.remove();
-    }
-
-    csvBtn.addEventListener('click', function() {
-      exportCSV();
-      cleanup();
-    });
-
-    jsonBtn.addEventListener('click', function() {
-      exportarLista();
-      cleanup();
-    });
-
-    // fechar ao clicar fora
-    overlay.addEventListener('click', function(e) {
-      if (e.target === overlay) cleanup();
-    });
-
-    // foco no primeiro botão para facilitar teclado
-    csvBtn.focus();
-  }
-
-  document.getElementById('submitBtn').addEventListener('click', function () {
-    // Se estamos em modo de edição, abre o seletor de arquivo para importar
-    if (modoEdicao) {
-      document.getElementById('inputImportar').click();
-      return;
-    }
-    // Fora do modo de edição: mostra diálogo de exportação
-    mostrarDialogoExportacao();
-  });
-
-  // Mapear a tecla Enter/Next do teclado para executar a submissão do formulário (somente em modo edição)
-  (function mapKeyboardNextToSubmit() {
-    // Handler global para a tecla Enter em inputs dentro do form ou quantidade/valor
-    document.addEventListener('keydown', function(e) {
-      if (e.key !== 'Enter') return;
-      const ae = document.activeElement;
-      if (!(ae instanceof HTMLInputElement)) return;
-      
-      // Ignora inputs de edição inline (categoria/título)
-      if (ae.classList.contains('cat-nome-edit') || ae.classList.contains('no-submit')) return;
-      
-      // Se está dentro do form OU é um input de quantidade/valor
-      const inForm = ae.closest('#form');
-      const isQtdOrValor = ae.classList.contains('quantidade') || ae.classList.contains('valorUnitario');
-      
-      // Só executa se estiver em modo edição
-      if ((inForm || isQtdOrValor) && modoEdicao) {
-        e.preventDefault();
-        document.getElementById('form').requestSubmit();
-      }
-    });
-
-    // Adicionar enterkeyhint nos inputs do formulário para melhorar a UX do teclado
-    const itemInput = document.getElementById('item');
-    const novaCatInput = document.getElementById('novaCategoria');
-    [itemInput, novaCatInput].forEach(inp => {
-      if (!inp) return;
-      inp.setAttribute('enterkeyhint', 'next');
-    });
-  })();
-
-  window.addEventListener('DOMContentLoaded', () => {
-    const temaSalvo = localStorage.getItem('temaSalvo');
-    const botaoTema = document.getElementById('botaoTema');
-    // O `botaoTema` pode não existir no markup; proteger para evitar exceção
-    if (botaoTema) {
-      if (temaSalvo === 'dark') {
-        document.body.classList.add('dark');
-        botaoTema.textContent = '☀️';
-      } else {
-        botaoTema.textContent = '🌙';
       }
     }
 
-    const botaoOcultos = document.getElementById('botaoToggleOcultos');
-    const valorSalvo = localStorage.getItem('ocultosVisiveis');
-    ocultosVisiveis = valorSalvo === 'true';
-    if (botaoOcultos) botaoOcultos.textContent = ocultosVisiveis ? '👁️' : '🙈';
-    // Aplica o estado salvo (ou inferido) imediatamente
-    if (ocultosVisiveis) {
-      mostrarOcultos();
-    } else {
-      ocultarSelecionados();
+    function alternarModoPaleta() {
+      modoPaleta = !modoPaleta;
+      modoExclusao = false;
+      document.body.classList.remove('modo-exclusao');
+      const btn = document.getElementById('botaoPaleta');
+      if (btn) btn.style.backgroundColor = modoPaleta ? '#4a2e2e' : '';
+      const btnRemover = document.getElementById('botaoRemover');
+      if (btnRemover) { btnRemover.style.backgroundColor = ''; btnRemover.style.borderColor = ''; }
+      atualizarInterface();
     }
-  });
 
+    const botaoImportar = document.getElementById('botaoImportar');
+    const inputImportar = document.getElementById('inputImportar');
 
-  // --- Export helpers (CSV only) ---
-  function filteredExportItems() {
-    return itens.filter(it => {
-      const n = parseFloat(it.qtd);
-      return !isNaN(n) && n > 0;
+    botaoImportar?.addEventListener('click', () => {
+      if (!inputImportar) return alert('inputImportar não encontrado.');
+      inputImportar.click();
     });
-  }
 
-  function exportCSV() {
-    const dados = filteredExportItems();
-    const header = ['Nome','Quantidade','Valor Unitário','Valor Total'];
-    // Month/year header line (e.g., "Novembro/2025") — keep same number of columns
-    const mesesPTBR = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-    const hoje = new Date();
-    function capitalizeFirst(s) { return String(s).charAt(0).toUpperCase() + String(s).slice(1); }
-    const mesAno = `${capitalizeFirst(mesesPTBR[hoje.getMonth()])}/${hoje.getFullYear()}`;
+    function mostrarDialogoExportacao() {
+      const overlay = document.createElement('div');
+      overlay.className = 'export-modal-overlay';
+      overlay.innerHTML = `
+        <div class="export-modal">
+          <div class="export-modal-title">Escolha o formato de exportação</div>
+          <div class="export-modal-buttons">
+            <button id="exportCSVBtn" type="button">CSV</button>
+            <button id="exportJSONBtn" type="button">JSON</button>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
 
-    // ✅ Função para escapar valores CSV e evitar injeção de fórmulas
+      const cleanup = () => overlay.remove();
+      overlay.querySelector('#exportCSVBtn').addEventListener('click', () => { exportCSV(); cleanup(); });
+      overlay.querySelector('#exportJSONBtn').addEventListener('click', () => { exportarLista(); cleanup(); });
+      overlay.addEventListener('click', e => { if (e.target === overlay) cleanup(); });
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', mostrarDialogoExportacao);
+
     function escapaCSVValue(value) {
       let str = String(value).trim();
-      
-      // Se começa com caracteres perigosos (=, +, -, @), prefixar com '
-      // Isso previne que Excel/LibreOffice interpretem como fórmulas
-      if (/^[=+\-@]/.test(str)) {
-        str = "'" + str;
-      }
-      
-      // Escapar aspas duplas (duplicar para CSV)
-      str = str.replace(/"/g, '""');
-      
-      // Sempre envolver em aspas duplas para segurança
-      return '"' + str + '"';
+      if (/^[=+\-@]/.test(str)) str = "'" + str;
+      return '"' + str.replace(/"/g, '""') + '"';
     }
 
-    // Format numbers for PT-BR: 2 decimals, decimal comma. Use semicolon as separator.
-    const lines = dados.map(d => {
-      const nome = d.nome || '';
-      const qtdNum = parseFloat(d.qtd);
-      const valorUnitNum = parseFloat(d.valor);
-      const hasQtd = !isNaN(qtdNum);
-      const hasValorUnit = !isNaN(valorUnitNum);
-      let qtdStr = '';
-      let unitStr = '';
-      let totalStr = '';
-      if (hasQtd) {
-        qtdStr = Number(qtdNum).toString().replace('.', ',');
+    function exportCSV() {
+      const dados = itens.filter(it => parseFloat(it.qtd) > 0);
+      const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+      const hoje = new Date();
+      const mesAno = `${meses[hoje.getMonth()]}/${hoje.getFullYear()}`;
+      const lines = dados.map(d => {
+        const qtd = parseFloat(d.qtd) || 0;
+        const unit = parseFloat(d.valor) || 0;
+        return [
+          d.nome || '',
+          String(qtd).replace('.', ','),
+          unit.toFixed(2).replace('.', ','),
+          (qtd * unit).toFixed(2).replace('.', ',')
+        ].map(escapaCSVValue).join(';');
+      });
+      const csv = '\uFEFF' + [
+        `${escapaCSVValue(mesAno)};;;`,
+        ['Nome','Quantidade','Valor Unitário','Valor Total'].map(escapaCSVValue).join(';'),
+        ...lines
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lista_compras.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportarLista() {
+      const dados = {
+        categorias,
+        itens,
+        titulo: document.getElementById('tituloPrincipal').textContent,
+        dataExportacao: new Date().toLocaleString('pt-BR')
+      };
+      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lista-compras-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function validarDadosImportados(dados) {
+      if (!dados || typeof dados !== 'object' || Array.isArray(dados)) {
+        throw new Error('JSON inválido.');
       }
-      if (hasValorUnit) {
-        unitStr = Number(valorUnitNum).toFixed(2).replace('.', ',');
+      if (!Array.isArray(dados.categorias) || !Array.isArray(dados.itens)) {
+        throw new Error('Categorias e itens devem ser arrays.');
       }
-      if (hasQtd && hasValorUnit) {
-        const total = qtdNum * valorUnitNum;
-        totalStr = Number(total).toFixed(2).replace('.', ',');
+
+      const dangerous = ['__proto__', 'constructor', 'prototype'];
+      const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+      dados.categorias.forEach((cat, i) => {
+        if (!cat || typeof cat !== 'object' || dangerous.some(k => hasOwn(cat, k))) {
+          throw new Error(`Categoria [${i}] inválida.`);
+        }
+        if (typeof cat.nome !== 'string' || !cat.nome.trim()) {
+          throw new Error(`Categoria [${i}] sem nome.`);
+        }
+      });
+
+      dados.itens.forEach((item, i) => {
+        if (!item || typeof item !== 'object' || dangerous.some(k => hasOwn(item, k))) {
+          throw new Error(`Item [${i}] inválido.`);
+        }
+        if (typeof item.nome !== 'string' || !item.nome.trim()) {
+          throw new Error(`Item [${i}] sem nome.`);
+        }
+        if (!dados.categorias.some(c => c.nome === item.categoria)) {
+          throw new Error(`Item [${i}] com categoria inexistente.`);
+        }
+      });
+
+      return true;
+    }
+
+    function importarLista(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const dados = JSON.parse(e.target.result);
+          validarDadosImportados(dados);
+          if ((itens.length || categorias.length) && !confirm('Isso substituirá sua lista atual. Deseja continuar?')) return;
+          categorias = dados.categorias;
+          itens = dados.itens;
+          if (dados.titulo) {
+            document.getElementById('tituloPrincipal').textContent = dados.titulo;
+            localStorage.setItem('comprasTitulo', dados.titulo);
+          }
+          salvarDados();
+          atualizarInterface();
+          alert('Lista importada com sucesso!');
+        } catch (err) {
+          alert('Erro ao importar: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Blur seguro ao tocar fora sem bloquear gestos
+    document.addEventListener('pointerdown', function(e) {
+      const active = document.activeElement;
+      if (!(active instanceof HTMLElement)) return;
+      const isEditable = active.matches('input, textarea') || active.isContentEditable;
+      if (!isEditable) return;
+      if (!e.target.closest('input, textarea, button, [contenteditable]')) {
+        active.blur();
       }
-      // ✅ Usar escapaCSVValue para cada campo (protege contra injeção de fórmulas)
-      return [nome, qtdStr, unitStr, totalStr].map(escapaCSVValue).join(';');
     });
 
-    // Prefix with UTF-8 BOM so Excel respects accents on Windows
-    // Date line uses 4 columns to match header
-    const dateLine = escapaCSVValue(mesAno) + ';' + escapaCSVValue('') + ';' + escapaCSVValue('') + ';';
-    const headerLine = header.map(escapaCSVValue).join(';');
-    const csv = '\uFEFF' + [dateLine, headerLine, ...lines].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'lista_compras.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  // Keep a simple helper to escape if needed (used in HTML generation elsewhere)
-  function escapeHtml(str) {
-    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  // --- Exportar/Importar Lista ---
-  function exportarLista() {
-    const dados = {
-      categorias: categorias,
-      itens: itens,
-      titulo: document.getElementById('tituloPrincipal').textContent,
-      dataExportacao: new Date().toLocaleString('pt-BR')
-    };
-    const json = JSON.stringify(dados, null, 2);
-    const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `lista-compras-${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    console.log('Lista exportada:', a.download);
-  }
-
-  // ✅ Validador rigoroso para JSON importado
-  function validarDadosImportados(dados) {
-    // 1. Validar estrutura básica
-    if (!dados || typeof dados !== 'object' || Array.isArray(dados)) {
-      throw new Error('Dados raiz deve ser um objeto JSON.');
-    }
-
-    // 2. Validar presença e tipo de categorias/itens
-    if (!Array.isArray(dados.categorias)) {
-      throw new Error('Campo "categorias" deve ser um array.');
-    }
-    if (!Array.isArray(dados.itens)) {
-      throw new Error('Campo "itens" deve ser um array.');
-    }
-
-    // 3. Lista de chaves perigosas (prototype pollution)
-    const dangerousKeys = ['__proto__', 'constructor', 'prototype'];
-
-    // 4. Validar cada categoria
-    dados.categorias.forEach((cat, idx) => {
-      if (!cat || typeof cat !== 'object' || Array.isArray(cat)) {
-        throw new Error(`Categoria [${idx}] deve ser um objeto.`);
-      }
-
-      // Rejeitar chaves perigosas
-      for (let key of dangerousKeys) {
-        if (key in cat) {
-          throw new Error(`Categoria [${idx}] contém chave perigosa: "${key}".`);
-        }
-      }
-
-      // Validar campos obrigatórios e tipos
-      if (typeof cat.nome !== 'string' || !cat.nome.trim()) {
-        throw new Error(`Categoria [${idx}]: "nome" deve ser uma string não-vazia.`);
-      }
-
-      // Validar campos opcionais (se presentes, devem ter tipos corretos)
-      if ('oculto' in cat && typeof cat.oculto !== 'boolean') {
-        throw new Error(`Categoria [${idx}]: "oculto" deve ser boolean.`);
-      }
-      if ('colapsado' in cat && typeof cat.colapsado !== 'boolean') {
-        throw new Error(`Categoria [${idx}]: "colapsado" deve ser boolean.`);
-      }
-      if ('cor' in cat && cat.cor !== null && typeof cat.cor !== 'string') {
-        throw new Error(`Categoria [${idx}]: "cor" deve ser uma string ou null.`);
-      }
-
-      // Sanitizar: garantir que campos opcionais têm valores seguros
-      cat.oculto = Boolean(cat.oculto || false);
-      cat.colapsado = Boolean(cat.colapsado || false);
-      cat.cor = cat.cor && typeof cat.cor === 'string' ? cat.cor.trim() : '';
-    });
-
-    // 5. Validar cada item
-    dados.itens.forEach((item, idx) => {
-      if (!item || typeof item !== 'object' || Array.isArray(item)) {
-        throw new Error(`Item [${idx}] deve ser um objeto.`);
-      }
-
-      // Rejeitar chaves perigosas
-      for (let key of dangerousKeys) {
-        if (key in item) {
-          throw new Error(`Item [${idx}] contém chave perigosa: "${key}".`);
-        }
-      }
-
-      // Validar campos obrigatórios
-      if (typeof item.nome !== 'string' || !item.nome.trim()) {
-        throw new Error(`Item [${idx}]: "nome" deve ser uma string não-vazia.`);
-      }
-      if (typeof item.categoria !== 'string' || !item.categoria.trim()) {
-        throw new Error(`Item [${idx}]: "categoria" deve ser uma string não-vazia.`);
-      }
-
-      // Validar categoria existe
-      const catExiste = dados.categorias.some(c => c.nome === item.categoria);
-      if (!catExiste) {
-        throw new Error(`Item [${idx}]: categoria "${item.categoria}" não existe em categorias.`);
-      }
-
-      // Validar campos numéricos opcionais
-      if ('qtd' in item) {
-        const qtdNum = parseFloat(item.qtd);
-        if (isNaN(qtdNum) && item.qtd !== 0 && item.qtd !== '') {
-          throw new Error(`Item [${idx}]: "qtd" deve ser um número válido.`);
-        }
-        item.qtd = isNaN(qtdNum) ? 0 : qtdNum;
-      } else {
-        item.qtd = 0;
-      }
-
-      if ('valor' in item) {
-        const valorNum = parseFloat(item.valor);
-        if (isNaN(valorNum) && item.valor !== 0 && item.valor !== '') {
-          throw new Error(`Item [${idx}]: "valor" deve ser um número válido.`);
-        }
-        item.valor = isNaN(valorNum) ? 0 : valorNum;
-      } else {
-        item.valor = 0;
-      }
-
-      // Validar booleanos opcionais
-      if ('oculto' in item && typeof item.oculto !== 'boolean') {
-        throw new Error(`Item [${idx}]: "oculto" deve ser boolean.`);
-      }
-      item.oculto = Boolean(item.oculto || false);
-    });
-
-    // 6. Validar título (opcional)
-    if ('titulo' in dados && typeof dados.titulo !== 'string') {
-      throw new Error('Campo "titulo" deve ser uma string.');
-    }
-
-    return true;
-  }
-
-  function importarLista(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
+    // Arraste do total (mantenha o restante do seu initTotalDrag e do DOMContentLoaded/registro do SW que estavam após o corte)
+    (function initTotalDrag() {
+      const totalEl = document.querySelector('.total');
+      if (!totalEl) return;
+      const storageKey = 'comprasTotalPos';
       try {
-        const dados = JSON.parse(e.target.result);
-        
-        // ✅ Validação rigorosa dos dados importados
-        validarDadosImportados(dados);
-
-        // Confirmar sobrescrita
-        if (itens.length > 0 || categorias.length > 0) {
-          const confirmacao = confirm(
-            'Isso substituirá sua lista atual. Deseja continuar?\n\n' +
-            'Dica: Exporte sua lista atual antes para não perder dados.'
-          );
-          if (!confirmacao) return;
-        }
-
-        // ✅ Carregar dados (agora validados e sanitizados)
-        categorias = dados.categorias || [];
-        itens = dados.itens || [];
-        if (dados.titulo) {
-          document.getElementById('tituloPrincipal').textContent = dados.titulo;
-          localStorage.setItem('comprasTitulo', dados.titulo);
-        }
-
-        salvarDados();
-        atualizarInterface();
-        alert('✓ Lista importada com sucesso!');
-        console.log('Lista importada:', dados);
-      } catch (err) {
-        alert('Erro ao importar arquivo:\n\n' + err.message);
-        console.error('Erro ao importar:', err);
-      }
-    };
-    reader.readAsText(file);
-    
-    // Limpar input para permitir selecionar o mesmo arquivo novamente
-    event.target.value = '';
-  }
-
-  // --- Suporte: arrastar o elemento 'total' após toque longo ---
-  (function initTotalDrag() {
-    const totalEl = document.querySelector('.total');
-    if (!totalEl) return;
-    const storageKey = 'comprasTotalPos';
-
-    // Aplicar posição salva, se existir
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const p = JSON.parse(saved);
-        if (typeof p.left === 'number' && typeof p.top === 'number') {
-          totalEl.style.left = p.left + 'px';
-          totalEl.style.top = p.top + 'px';
+        const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+          totalEl.style.left = saved.left + 'px';
+          totalEl.style.top = saved.top + 'px';
           totalEl.style.right = 'auto';
           totalEl.style.bottom = 'auto';
         }
-      }
-    } catch (e) { /* ignorar erro de parse */ }
+      } catch (_) {}
 
-    let pressTimer = null;
-    let dragging = false;
-    let startX = 0, startY = 0, origLeft = 0, origTop = 0;
-    let activePointerId = null;
-
-    // Evita comportamento padrão (panning) enquanto arrasta
-    totalEl.style.touchAction = 'none';
-
-    totalEl.addEventListener('pointerdown', function(e) {
-      if (e.button && e.button !== 0) return;
-      activePointerId = e.pointerId;
-      pressTimer = setTimeout(() => {
-        dragging = true;
-        try { totalEl.setPointerCapture(activePointerId); } catch(_) {}
+      let dragging = false, activeId = null, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      totalEl.addEventListener('pointerdown', e => {
+        if (modoPaleta) { abrirColorPickerParaTipo('total', e); return; }
+        activeId = e.pointerId;
         const rect = totalEl.getBoundingClientRect();
-        origLeft = rect.left;
-        origTop = rect.top;
-        startX = e.clientX;
-        startY = e.clientY;
-        totalEl.style.left = origLeft + 'px';
-        totalEl.style.top = origTop + 'px';
+        origLeft = rect.left; origTop = rect.top; startX = e.clientX; startY = e.clientY;
+        dragging = true;
+        try { totalEl.setPointerCapture(activeId); } catch (_) {}
+      });
+      totalEl.addEventListener('pointermove', e => {
+        if (!dragging || e.pointerId !== activeId) return;
+        const pad = 8;
+        const left = Math.max(pad, Math.min(window.innerWidth - totalEl.offsetWidth - pad, origLeft + e.clientX - startX));
+        const top = Math.max(pad, Math.min(window.innerHeight - totalEl.offsetHeight - pad, origTop + e.clientY - startY));
+        totalEl.style.left = left + 'px';
+        totalEl.style.top = top + 'px';
         totalEl.style.right = 'auto';
         totalEl.style.bottom = 'auto';
-        totalEl.style.transition = 'none';
-      }, 100);
-    });
-
-    totalEl.addEventListener('pointermove', function(e) {
-      if (!dragging || e.pointerId !== activePointerId) return;
-      e.preventDefault();
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      let newLeft = origLeft + dx;
-      let newTop = origTop + dy;
-      const pad = 8;
-      const maxLeft = window.innerWidth - totalEl.offsetWidth - pad;
-      const maxTop = window.innerHeight - totalEl.offsetHeight - pad;
-      if (newLeft < pad) newLeft = pad;
-      if (newTop < pad) newTop = pad;
-      if (newLeft > maxLeft) newLeft = maxLeft;
-      if (newTop > maxTop) newTop = maxTop;
-      totalEl.style.left = newLeft + 'px';
-      totalEl.style.top = newTop + 'px';
-    });
-
-    function endDrag(e) {
-      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
-      if (dragging && e && e.pointerId && e.pointerId === activePointerId) {
-        try { totalEl.releasePointerCapture(activePointerId); } catch(_) {}
+      });
+      const end = () => {
+        if (!dragging) return;
         dragging = false;
-        activePointerId = null;
-        totalEl.style.transition = '';
-        const left = parseInt(totalEl.style.left, 10);
-        const top = parseInt(totalEl.style.top, 10);
-        if (!isNaN(left) && !isNaN(top)) {
-          localStorage.setItem(storageKey, JSON.stringify({ left, top }));
-        }
-      }
+        const rect = totalEl.getBoundingClientRect();
+        localStorage.setItem(storageKey, JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) }));
+      };
+      totalEl.addEventListener('pointerup', end);
+      totalEl.addEventListener('pointercancel', end);
+    })();
+
+    function updateHeaderSpacing() {
+      const header = document.getElementById('cabecalhoFixo');
+      if (!header) return;
+      document.documentElement.style.setProperty('--header-height', Math.ceil(header.getBoundingClientRect().height + 20) + 'px');
     }
 
-    totalEl.addEventListener('pointerup', endDrag);
-    totalEl.addEventListener('pointercancel', endDrag);
-    window.addEventListener('pointercancel', endDrag);
-    window.addEventListener('blur', function() { if (pressTimer) clearTimeout(pressTimer); if (dragging) dragging = false; });
+    document.addEventListener('DOMContentLoaded', function() {
+      document.body.classList.add('dark', 'modo-compacto');
+      carregarDados();
 
-    // Se soltar antes do long-press, apenas limpa o timer
-    totalEl.addEventListener('pointerup', function(e) {
-      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+      const titulo = document.getElementById('tituloPrincipal');
+      const tituloSalvo = localStorage.getItem('comprasTitulo');
+      if (titulo && tituloSalvo) titulo.textContent = tituloSalvo;
+      const tituloCor = localStorage.getItem('tituloCor');
+      if (titulo && tituloCor) titulo.style.color = tituloCor;
+      const totalCor = localStorage.getItem('totalCor');
+      const totalEl = document.querySelector('.total');
+      if (totalEl && totalCor) totalEl.style.color = totalCor;
+
+      if (titulo) {
+        let holdTimer = null;
+        titulo.addEventListener('pointerdown', e => {
+          if (modoPaleta) { abrirColorPickerParaTipo('titulo', e); return; }
+          holdTimer = setTimeout(() => {
+            const novo = prompt('Novo título da lista:', titulo.textContent);
+            if (novo && novo.trim()) {
+              titulo.textContent = novo.trim();
+              localStorage.setItem('comprasTitulo', titulo.textContent);
+            }
+          }, 500);
+        });
+        ['pointerup', 'pointercancel', 'pointermove'].forEach(ev =>
+          titulo.addEventListener(ev, () => { if (holdTimer) clearTimeout(holdTimer); })
+        );
+      }
+
+      ocultosVisiveis = localStorage.getItem('ocultosVisiveis') === 'true';
+      const botaoOcultos = document.getElementById('botaoToggleOcultos');
+      if (botaoOcultos) botaoOcultos.textContent = ocultosVisiveis ? '👁️' : '🙈';
+
+      if (ocultarSemQuantidade && !ocultosVisiveis) ocultarSelecionados();
+      else atualizarInterface();
+
+      window.addEventListener('resize', updateHeaderSpacing);
+      window.addEventListener('orientationchange', updateHeaderSpacing);
     });
-  })();
 
-  </script>
-  <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('service-worker.js')
-          .then(function(reg) { console.log('Service Worker registrado:', reg.scope); })
-          .catch(function(err) { console.warn('Falha ao registrar Service Worker:', err); });
+        navigator.serviceWorker.register('service-worker.js').catch(err => console.warn('SW:', err));
       });
     }
   </script>
